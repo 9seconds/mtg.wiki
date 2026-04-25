@@ -1,5 +1,3 @@
-# Monitoring and Diagnostics
-
 A blocked proxy is silent. mtg keeps serving Telegram traffic on the
 loopback while every probe from the outside hits a RST or sees a
 mismatched cert. This page is a field guide: how to tell whether mtg
