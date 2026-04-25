@@ -421,10 +421,18 @@ This prints both `tg://` and `t.me/proxy?…` URLs and a QR.  References:
 
 ### Q25. Multiple secrets / multiple ports on one mtg
 
-Not supported in v2.  v1 had `multi-secrets` mode but it was removed
-when the codebase was rewritten ([#180](https://github.com/9seconds/mtg/issues/180), [#67](https://github.com/9seconds/mtg/issues/67),
-[#376](https://github.com/9seconds/mtg/issues/376), [#81](https://github.com/9seconds/mtg/issues/81)).  Run multiple
-mtg instances behind the SNI router (Q20) if you need separate secrets.
+Not supported in v2 upstream.  v1 had `multi-secrets` mode but it was
+removed when the codebase was rewritten ([#180](https://github.com/9seconds/mtg/issues/180),
+[#67](https://github.com/9seconds/mtg/issues/67), [#376](https://github.com/9seconds/mtg/issues/376),
+[#81](https://github.com/9seconds/mtg/issues/81); rationale in [#376](https://github.com/9seconds/mtg/issues/376#issuecomment-4118726699)).
+
+Two options:
+
+- **[mtg-multi](https://github.com/dolonet/mtg-multi)** — fork that
+  upstream's own README points to for this case.  Same Go codebase,
+  additive secret table, drop-in compatible config.
+- Run multiple mtg instances behind the SNI router (Q20) if you'd
+  rather stay on stock upstream.
 
 ---
 
