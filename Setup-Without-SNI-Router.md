@@ -181,9 +181,8 @@ docker run --rm nineseconds/mtg:2 generate-secret --hex YOUR_DOMAIN
 
 # 3. Configure:
 echo 'DOMAIN=your.domain' > .env          # picked up by Caddy
-export MTG_SECRET=...                     # paste the hex secret
-envsubst < mtg-config.toml.example > mtg-config.toml
-#    (or copy the mtg-config.toml above and edit ${MTG_SECRET} by hand)
+#    Save the mtg-config.toml above next to docker-compose.yml and
+#    replace ${MTG_SECRET} with the hex secret from step 2.
 
 # 4. Put your site content into www/
 
