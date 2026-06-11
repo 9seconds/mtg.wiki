@@ -24,6 +24,10 @@ do when it isn't.
   configs that route the magic SNI to mtg and everything else to a
   real web server on the same port 443. Cert strategy, pitfalls, and
   a zero-downtime migration playbook.
+- [[Setup Without SNI Router]] — the two-service alternative: mtg
+  owns port 443 itself and relays non-Telegram traffic to Caddy via
+  built-in domain fronting. Less configuration; single domain only,
+  and the site shares fate with mtg.
 - [[Cloudflare and CDN Deployment]] — when (and when not) to put a
   CDN in front of mtg. Cloudflare Spectrum, AWS Global Accelerator,
   origin allowlisting, and the layer-7 vs layer-4 distinction that
