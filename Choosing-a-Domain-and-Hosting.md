@@ -272,6 +272,14 @@ Usually overkill, sometimes worse:
 Pick big-cloud only if you specifically want their IP reputation or
 already have credits.
 
+### 3.5 Scaleway: maintainer report
+
+In [discussion #527](https://github.com/9seconds/mtg/discussions/527#discussioncomment-16987445),
+@9seconds reported on 2026-05-20 that Scaleway worked for the mtg use case.
+This is a dated compatibility report, rather than a guarantee for every
+address, region or client network. Test the particular VPS and the networks
+your clients use before relying on it.
+
 ---
 
 ## 4. IPv4 vs. IPv6
