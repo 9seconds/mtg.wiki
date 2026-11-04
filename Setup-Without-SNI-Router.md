@@ -47,16 +47,14 @@ want the website to survive mtg restarts, use the
 
 ## Version note
 
-`[domain-fronting].host` landed after v2.2.8
-([#480](https://github.com/9seconds/mtg/pull/480)), so this page pins
-the `nineseconds/mtg:master` image — same as
-[`contrib/sni-router`](https://github.com/9seconds/mtg/tree/master/contrib/sni-router).
-Switch to the release tag once the next release after v2.2.8 is out.
+`[domain-fronting].host` is supported in v2.3.0 and later
+([#480](https://github.com/9seconds/mtg/pull/480)), so this page uses
+the `nineseconds/mtg:2` release image.
 
-If you must run the tagged `nineseconds/mtg:2` (v2.2.8) image today,
-the key is spelled `ip` instead of `host` (same value, `127.0.0.1`).
+In v2.2.8, the key is spelled `ip` instead of `host` (same value,
+`127.0.0.1`).
 **The key names are not interchangeable across versions**: v2.2.8 does
-not know `host`, master ignores `ip` — in both mismatch cases mtg
+not know `host`, v2.3.0 ignores `ip` — in both mismatch cases mtg
 silently falls back to resolving the secret's hostname via DNS, which
 points back at this server and produces a fronting loop (see
 ["Fronting loop" in the contrib README](https://github.com/9seconds/mtg/tree/master/contrib/sni-router#fronting-loop-why-domain-fronting-is-set-explicitly)).
@@ -71,9 +69,7 @@ x-domain-env: &domain-env
 
 services:
   mtg:
-    # FIXME: :master until #480 lands in a tagged release; see "Version
-    # note" above.
-    image: nineseconds/mtg:master
+    image: nineseconds/mtg:2
     # Host netns: mtg binds host :443 directly and sees real client
     # IPs (v4/v6) — a published bridge port would rewrite the source
     # address to the bridge gateway.  Linux host only; same trade-offs
@@ -120,8 +116,7 @@ bind-to = "[::]:443"
 # Fronting target: the local Caddy.  Non-Telegram TLS is relayed here
 # byte-for-byte; Caddy answers with the real certificate.  127.0.0.1
 # because mtg shares the host netns and Caddy's TLS port is published
-# on host loopback.  On v2.2.8 spell the key `ip`, not `host` — see
-# "Version note".
+# on host loopback.  `host` requires mtg >= 2.3.0; see "Version note".
 [domain-fronting]
 host = "127.0.0.1"
 port = 8443
