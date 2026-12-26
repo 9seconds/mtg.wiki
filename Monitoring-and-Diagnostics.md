@@ -409,7 +409,7 @@ ping -c2 1.1.1.1                      # egress works?
 
 # 1. Is mtg internally healthy?
 mtg doctor /etc/mtg/config.toml
-# Look at: SNI-DNS match, fronting reachable, all 5 DCs green.
+# Look at: SNI-DNS match, fronting reachable, all tested DCs green.
 
 # 2. Was the secret/domain changed recently?
 sudo journalctl -u mtg --since today | grep -i "SNI-DNS"

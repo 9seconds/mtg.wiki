@@ -197,20 +197,22 @@ lookup fails.
 
 References: [#369](https://github.com/9seconds/mtg/issues/369), [#310](https://github.com/9seconds/mtg/issues/310), [#208](https://github.com/9seconds/mtg/issues/208), [#407](https://github.com/9seconds/mtg/issues/407), [#470](https://github.com/9seconds/mtg/issues/470).
 
-### Q13. `cannot detect public IP address: ifconfig.co is unreachable`
+### Q13. mtg cannot detect its public IP address
 
-**Symptom.** `mtg doctor` or `mtg run` fails to start because it cannot
-auto-detect the server IP.
+The SNI-DNS check in `mtg doctor` can fail if public IP detection
+fails. At startup `mtg run` logs a warning and continues. Discovery
+queries several services in parallel.
 
-**Fix.** Set the IP yourself in the config (these keys are documented
-in `example.config.toml`):
+Check outbound connectivity or set the appropriate public addresses
+at the top level of the configuration. Replace these examples with
+the actual addresses of your server.
 
 ```toml
-public-ipv4 = "1.2.3.4"
+public-ipv4 = "192.0.2.1"
 public-ipv6 = "2001:db8::1"
 ```
 
-This bypasses ifconfig.co entirely.  References: [#405](https://github.com/9seconds/mtg/issues/405), [#418](https://github.com/9seconds/mtg/issues/418).
+Explicit addresses skip detection for their respective address families. See [#405](https://github.com/9seconds/mtg/issues/405), [#418](https://github.com/9seconds/mtg/issues/418).
 
 ---
 
@@ -494,12 +496,10 @@ v2.  v1 was never supported in this implementation.  See [#168](https://github.c
 
 ## Asking for help
 
-When opening a new issue, please include:
+When opening an issue, include the mtg version or container tag, the OS,
+the client and its version, and a short description of the setup. Describe
+what you expected, what happened and which diagnostic check failed.
 
-- mtg version (`mtg --version` or container tag);
-- redacted `config.toml` (drop the secret);
-- output of `mtg doctor /path/to/config.toml`;
-- a sample of debug logs (`debug = true`) showing the failure;
-- whether the problem is client-specific (which client, which version, which OS).
-
-That makes triage about ten times faster.
+Share only the relevant, redacted error lines. Keep raw logs, diagnostic
+output, configuration files and connection links private. Remove secrets,
+usernames, proxy URLs, hostnames and IP addresses before posting.
