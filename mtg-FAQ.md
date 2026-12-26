@@ -100,15 +100,15 @@ record reassembly (`reassembleTLSHandshake`), refactored in
 shows clock-drift complaints.
 
 **Cause.** mtg's FakeTLS embeds a timestamp and rejects messages that
-fall outside `tolerate-time-skewness` (default `5s`, see
-`example.config.toml`).  Either the **server clock** is wrong (NTP not
-running) or the **client** is misbehaving.
+fall outside `tolerate-time-skewness`. The built-in default is `3s`.
+The example configuration explicitly sets `5s`. A clock difference or
+delivery delay can put a connection outside that window.
 
 **Fix.**
 
-- Verify the server time: `timedatectl`, `chronyc tracking`.
-- Bump the tolerance if you have legitimately drifty clients:
-  `tolerate-time-skewness = "30s"`.
+- Check both clocks and verify which file the running service loaded.
+- If necessary, choose the smallest tolerance that covers your measurements.
+  For example, `tolerate-time-skewness = "5s"` covers a difference of 3.9s.
 
 References: [#155](https://github.com/9seconds/mtg/issues/155), [#226](https://github.com/9seconds/mtg/issues/226), [#161](https://github.com/9seconds/mtg/issues/161).
 
@@ -369,7 +369,10 @@ dns = "https://1.1.1.1"
 proxies = ["socks5://user:pass@host:1080"]
 ```
 
-Verify in debug logs: `"proxies":["socks5://…"]`.  See [#468](https://github.com/9seconds/mtg/issues/468),
+Run `mtg doctor /path/to/config.toml` locally. Look for a connectivity
+check for each configured proxy. The direct DC check runs separately
+unless you pass `--skip-native-check`. Avoid sharing raw logs, diagnostic
+output or configuration files. See [#468](https://github.com/9seconds/mtg/issues/468),
 [#350](https://github.com/9seconds/mtg/issues/350),
 [#315](https://github.com/9seconds/mtg/issues/315),
 [#392](https://github.com/9seconds/mtg/issues/392).

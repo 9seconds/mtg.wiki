@@ -4,8 +4,7 @@ mismatched cert. This page is a field guide: how to tell whether mtg
 is healthy, whether the host looks like the website it claims to be,
 and what to look at first when "the proxy stopped working."
 
-Everything below has been tested on Ubuntu 24.04 with mtg v2 (PR #461,
-PR #462 branches at `9seconds/mtg`). Commands are copy-paste ready.
+The diagnostic checks below describe mtg v2.3.0. Adjust paths and service names for your installation.
 
 ---
 
@@ -20,11 +19,11 @@ command to run after editing config or moving the proxy to a new host.
 
 | Section | What it does | What "OK" looks like | What failure means |
 |---|---|---|---|
-| Deprecated options | Warns on `domain-fronting-ip`, `domain-fronting-port`, `domain-fronting-proxy-protocol`, `network.doh-ip` | `All good` | Migrate to the new `[domain-fronting]` / `dns` keys before v2.3.0 <!-- doctor.go:134-186 --> |
-| Time skewness | Hits `0.pool.ntp.org` once, compares drift against `tolerate-time-skewness` (default 5s) | `Time drift is X, but tolerate-time-skewness is 5s` (green check) | At >70% of the tolerance, FakeTLS will reject many real client connections. Fix NTP. <!-- doctor.go:188-217 --> |
-| Native network connectivity | TCP-dials each Telegram DC (1..5) on its public IPs, honours `prefer-ip` filter | `DC 1 ... DC 5` all green | Outbound to Telegram is blocked or filtered. Check egress firewall, ASN reputation. <!-- doctor.go:219-297 --> |
-| Fronting domain | TCP-dials the host from the secret (or `domain-fronting.ip`) on port 443 | `host:443 is reachable` | The fronting domain itself is unreachable. mtg will fail every cover-traffic relay. <!-- doctor.go:299-329 --> |
-| SNI-DNS match | Resolves the hostname encoded in the secret, checks at least one A/AAAA record matches the host's public IP | `IP address X matches secret hostname Y` | The hostname doesn't point to your VPS. Censors block on this alone — see [Surviving Active Probing](Surviving-Active-Probing). <!-- doctor.go:331-381 --> |
+| Deprecated options | Checks for legacy keys, including `domain-fronting-ip` and `[domain-fronting].ip` | `All good` | In v2.3.0, use `host` in the `[domain-fronting]` section. Follow the individual migration hints for other keys. |
+| Time skewness | Compares the NTP offset with `tolerate-time-skewness` (3s by default, 5s in the example file) | Offset below 30% of the configured tolerance | A warning or error fails this check. Check the server clock and NTP connectivity. |
+| Network connectivity | Checks Telegram DCs with an RPC probe, directly and through each configured proxy | Each tested DC reports a round-trip time | Check the selected address family, route and proxy availability. |
+| Fronting domain | Connects to the configured endpoint and normally checks its TLS certificate using the hostname from the secret | The TCP endpoint is reachable and the certificate is valid, or the TLS check is explicitly skipped | Check the target, port, certificate and listener configuration. |
+| SNI-DNS match | Resolves the hostname encoded in the secret, checks IPv4 and IPv6 separately when DNS records for that family are present | `IP address X matches secret hostname Y` | Check the DNS records and the public addresses seen by mtg. |
 
 ### Caveats
 
@@ -36,15 +35,15 @@ command to run after editing config or moving the proxy to a new host.
   If you set IPv4-only on a host with broken IPv4 routing, the DC
   checks will fail loudly — that's the intended behaviour.
   <!-- doctor.go:243-275 -->
-- **Public IP autodetect uses ifconfig.co**. On a host that can't
-  reach ifconfig.co (firewalled egress) doctor falls through to "cannot
-  detect public IP address" and the SNI-DNS check fails. Set
-  `public-ipv4` / `public-ipv6` in the config to bypass.
-  <!-- doctor.go:341-357, example.config.toml:51-56 -->
-- **The fronting check is TCP-only.** It opens a socket and closes it.
-  It does *not* validate that the remote actually serves TLS — a
-  hijacked port-443-anything will pass.
-  <!-- doctor.go:299-329 -->
+- Public IP detection queries four services in parallel for each address
+  family it needs. If detection fails, check outbound connectivity or
+  set `public-ipv4` and `public-ipv6` as appropriate.
+- With `domain-fronting.proxy-protocol` enabled, the site expects a PROXY
+  header. The doctor checks TCP connectivity and skips the TLS handshake.
+- `--skip-native-check` skips only the direct DC check. The checks through
+  configured proxies, the site checks and the clock check still run.
+- Before sharing diagnostics, remove credentials, proxy URLs, hostnames
+  and addresses. Share only the relevant result lines.
 
 ### Exit code
 
@@ -90,7 +89,7 @@ Other variants from the same code path:
 - `"SNI-DNS check: cannot resolve secret hostname"` — DNS failure on
   the proxy host. Often means egress DNS is broken or the secret encodes
   a typo.
-- `"SNI-DNS check: cannot detect public IP address; set public-ipv4/public-ipv6 in config or run 'mtg doctor'"` — same ifconfig.co reachability issue
+- `"SNI-DNS check: cannot detect public IP address; set public-ipv4/public-ipv6 in config or run 'mtg doctor'"` — check access to public IP services
   as in doctor.
 
 ### Grepping for it
@@ -413,7 +412,7 @@ mtg doctor /etc/mtg/config.toml
 # Look at: SNI-DNS match, fronting reachable, all 5 DCs green.
 
 # 2. Was the secret/domain changed recently?
-sudo journalctl -u mtg --since today | grep -i "SNI-DNS\|configuration"
+sudo journalctl -u mtg --since today | grep -i "SNI-DNS"
 
 # 3. Does a probe from outside see a real TLS service?
 # (Run from a different host; from the proxy itself it's loopback.)
